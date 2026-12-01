@@ -1,61 +1,58 @@
 package aoc.years.y2024
 
 import aoc.common.Day
+import aoc.common.Part
 import aoc.common.printResults
 
-class Day06 : Day(2024, 6, 41 to 6) {
-    override fun part1(input: List<String>): Int {
+private val testInput = """
+    ....#.....
+    .........#
+    ..........
+    ..#.......
+    .......#..
+    ..........
+    .#..^.....
+    ........#.
+    #.........
+    ......#...
+""".trimIndent()
+
+class Day06 : Day(
+    year = 2024,
+    day = 6,
+    part1 = Part(test = 41L, testInput = testInput),
+    part2 = Part(test = 6L, testInput = testInput),
+) {
+    override fun part1(input: List<String>): Long {
         val map = parseMap(input)
         return map.solve()
     }
 
-    override fun part2(input: List<String>): Int {
+    override fun part2(input: List<String>): Long {
         val map = parseMap(input)
         val original = map.copy()
         map.solve()
-        var possibleSolutions = 0
         val possiblePlacements = map.flatMapIndexed { y, points ->
             List(points.size) { x ->
                 Pair(x, y)
             }
         }.toList()
-        possiblePlacements.parallelStream().forEach { (x, y) ->
+        return possiblePlacements.filter { map[it.second][it.first].state != GuardTile.EMPTY }.parallelStream().map { (x, y) ->
             val replacement = original.copy()
             if (replacement[y][x].state == GuardTile.EMPTY) {
                 replacement[y][x].state = GuardTile.OBSTACLE
                 val solution = replacement.solve()
-                if (solution == -1) {
-                    possibleSolutions++
+                if (solution == -1L) {
+                    return@map 1L
                 }
             }
-        }
-        return possibleSolutions
+            return@map 0L
+        }.reduce(0L) { a, b -> a + b }
     }
 }
 
 fun main() {
     Day06().execute().printResults()
-
-//    val testInput = readInput("Day06_test")
-//    val testOutput1 = part1(testInput)
-//    val testOutput2 = part2(testInput)
-//    testOutput1.println()
-//    check(testOutput1 == 41)
-//    measureTimedValue {
-//        testOutput1.println()
-//    }.println()
-//    measureTimedValue {
-//        testOutput2.println()
-//    }.println()
-//
-//    // Read the input from the `src/DayXX.txt` file.
-//    val input = readInput("Day06")
-//    measureTimedValue {
-//        part1(input).println()
-//    }.println()
-//    measureTimedValue {
-//        part2(input).println()
-//    }.println()
 }
 
 private fun List<MutableList<Point>>.copy(): List<MutableList<Point>> {
@@ -98,11 +95,12 @@ private fun next(x: Int, y: Int, direction: Direction): Pair<Int, Int> {
     return newPositions
 }
 
-private fun List<MutableList<Point>>.solve(): Int {
+private fun List<MutableList<Point>>.solve(): Long {
     val map = this.toMutableList()
     var (x, y) = map.findPlayer()
     var direction = map[y][x].direction ?: throw IllegalArgumentException("Direction not found")
-    var visited = 0
+    var visited = 1L
+    map[y][x].state = GuardTile.VISITED
 
     while (true) {
         if (map[y][x].visitedDirections.contains(direction)) {
@@ -117,14 +115,14 @@ private fun List<MutableList<Point>>.solve(): Int {
         if (map[next.second][next.first].state == GuardTile.OBSTACLE) {
             direction = direction.turn()
         } else {
-            visited++
-            map[y][x].state = GuardTile.VISITED
             x = next.first
             y = next.second
+            visited += if (map[y][x].state != GuardTile.VISITED) 1 else 0
+            map[y][x].state = GuardTile.VISITED
         }
     }
 
-    return visited - 3
+    return visited
 }
 
 private fun validate(x: Int, y: Int, map: List<List<Point>>): Boolean {
@@ -156,7 +154,6 @@ data class Point(
     var state: GuardTile,
     var direction: Direction? = null,
     var visitedDirections: MutableList<Direction> = mutableListOf(),
-    var breaker: Boolean = false
 ) {
     companion object {
         fun fromChar(char: Char): Point = when (char) {
@@ -182,11 +179,4 @@ enum class GuardTile {
     OBSTACLE,
     VISITED,
     PLAYER;
-}
-
-private fun timed(block: () -> Unit) {
-    val start = System.currentTimeMillis()
-    block()
-    val end = System.currentTimeMillis()
-    println("Execution time: ${end - start}ms")
 }
