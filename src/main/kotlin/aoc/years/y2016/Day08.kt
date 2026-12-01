@@ -19,11 +19,11 @@ private val testInput = """
 class Day08 : Day(
     year = 2016,
     day = 8,
-    part1 = Part(test = 6, testInput = testInput),
+    part1 = Part(test = 6L, testInput = testInput),
     part2 = Part(test = null, testInput = ""),
 ) {
     override fun part1(input: List<String>): Any {
-        return input.getLights().sumOf { row -> row.count { it } }
+        return input.getLights().sumOf { row -> row.count { it }.toLong() }
     }
 
     override fun part2(input: List<String>): Any {
@@ -135,7 +135,7 @@ private fun List<MutableList<Boolean>>.getColumn(x: Int): List<Boolean> {
 
 private fun List<List<Boolean>>.cutInChars(): List<List<List<Boolean>>> {
     val result = mutableListOf<List<List<Boolean>>>()
-    (0..this[0].lastIndex - 5 step 5).forEach { start ->
+    (0..this[0].lastIndex - 5 + 1 step 5).forEach { start ->
         val sign = List(6) { MutableList(5) { false } }
         (0 until 5).forEach { col ->
             (0 until 6).forEach { row ->
@@ -148,7 +148,7 @@ private fun List<List<Boolean>>.cutInChars(): List<List<List<Boolean>>> {
 }
 
 private fun List<List<List<Boolean>>>.decipher(): String {
-    forEach { it.show() }
+//    forEach { it.show() }
     return joinToString("") { sign ->
         alphabet.entries.firstOrNull { it.value == sign }?.key ?: "?"
     }

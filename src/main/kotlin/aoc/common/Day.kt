@@ -1,5 +1,6 @@
 package aoc.common
 
+import aoc.common.downloader.answerProvider
 import aoc.common.downloader.inputDataProvider
 import kotlin.time.Duration
 import kotlin.time.TimedValue
@@ -7,10 +8,15 @@ import kotlin.time.measureTimedValue
 
 data class Part(
     val test: Any? = null,
-    val testInput: String,
+    val testInput: String = "",
     val testLimit: Int = 0,
-    val limit: Int = 0
+    val limit: Int = 0,
+    val solvedExternally: Boolean = false,
 )
+
+internal const val SOLVED_EXTERNALLY = "solved externally"
+
+internal val Part?.isSolvedExternally: Boolean get() = this?.solvedExternally == true
 
 abstract class Day(
     val year: Int,
@@ -26,20 +32,30 @@ abstract class Day(
         val tests = executeTests()
 
         val input = inputDataProvider.getInputData(year, day)
-        val part1Result = runPart(input, part1?.limit ?: 0, runs, ::part1).also { it.warn(1) }
-        val part2Result = runPart(input, part2?.limit ?: 0, runs, ::part2).also { it.warn(2) }
+        val part1Result = if (part1.isSolvedExternally) null else runPart(input, part1?.limit ?: 0, runs, ::part1).also { it.warn(1) }
+        val part2Result = if (part2.isSolvedExternally) null else runPart(input, part2?.limit ?: 0, runs, ::part2).also { it.warn(2) }
+
+        val answers = if (ExecutionSettings.verify) answerProvider.getAnswers(year, day) else null
 
         return Result(
             testPart1 = tests.testPart1,
             testPart2 = tests.testPart2,
             part1 = part1Result,
-            part2 = part2Result
+            part2 = part2Result,
+            answerPart1 = answers?.let { expected -> part1Result?.let { checkAnswer(it, expected.part1) } },
+            answerPart2 = answers?.let { expected -> part2Result?.let { checkAnswer(it, expected.part2) } }
         )
     }
 
+    private fun checkAnswer(result: PartResult, expected: String?): AnswerCheck {
+        val actual = result.value.toString()
+        val failure = if (expected == null || actual == expected) null else "expected $expected but was $actual"
+        return AnswerCheck(expected = expected, failure = failure)
+    }
+
     fun executeTests(): TestResults = TestResults(
-        testPart1 = part1?.let { runTest(it, ::part1) },
-        testPart2 = part2?.let { runTest(it, ::part2) },
+        testPart1 = part1?.takeUnless { it.solvedExternally }?.let { runTest(it, ::part1) },
+        testPart2 = part2?.takeUnless { it.solvedExternally }?.let { runTest(it, ::part2) },
     )
 
     private fun runTest(part: Part, partFunction: (List<String>, Int) -> Any): TestResult? {
@@ -86,6 +102,11 @@ data class TestResult(
     val failure: String?
 )
 
+data class AnswerCheck(
+    val expected: String?,
+    val failure: String?
+)
+
 data class PartResult(
     val runs: Int,
     val min: Duration,
@@ -117,19 +138,31 @@ private fun List<TimedValue<Any>>.toPartResult(): PartResult {
 data class Result(
     val testPart1: TestResult?,
     val testPart2: TestResult?,
-    val part1: PartResult,
-    val part2: PartResult
+    val part1: PartResult?,
+    val part2: PartResult?,
+    val answerPart1: AnswerCheck? = null,
+    val answerPart2: AnswerCheck? = null
 )
 
 fun Result.printResults() {
     println("""
         -------- Results --------
-        Test Part 1: ${testPart1.format()}
-        Test Part 2: ${testPart2.format()}
+        Test Part 1: ${if (part1 == null) SOLVED_EXTERNALLY else testPart1.format()}
+        Test Part 2: ${if (part2 == null) SOLVED_EXTERNALLY else testPart2.format()}
 
-        Part 1: ${part1.value} (${part1.formatTiming()})
-        Part 2: ${part2.value} (${part2.formatTiming()})
+        Part 1: ${part1.format(answerPart1)}
+        Part 2: ${part2.format(answerPart2)}
     """.trimIndent())
+}
+
+private fun PartResult?.format(answer: AnswerCheck?): String =
+    if (this == null) SOLVED_EXTERNALLY else "$value (${formatTiming()})${answer.format()}"
+
+private fun AnswerCheck?.format(): String = when {
+    this == null -> ""
+    expected == null -> " [no accepted answer]"
+    failure == null -> " [✅ accepted answer]"
+    else -> " [❌ $failure]"
 }
 
 private fun TestResult?.format(): String = when {

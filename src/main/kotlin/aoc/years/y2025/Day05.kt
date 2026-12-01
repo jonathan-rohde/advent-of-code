@@ -72,6 +72,6 @@ private fun List<LongRange>.mergeRanges(): List<LongRange> {
     return result
 }
 
-private fun LongRange.isOverlapping(currentRange: LongRange): Boolean = currentRange.last > first
+private fun LongRange.isOverlapping(currentRange: LongRange): Boolean = currentRange.last >= first
 
 private operator fun LongRange.plus(range: LongRange): LongRange = first..maxOf(last, range.last)

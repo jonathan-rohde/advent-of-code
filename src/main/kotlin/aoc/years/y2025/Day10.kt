@@ -17,7 +17,7 @@ class Day10 : Day(
     year = 2025,
     day = 10,
     part1 = Part(test = 7L, testInput = testInput),
-    part2 = Part(test = -1L, testInput = testInput),
+    part2 = Part(test = null, testInput = testInput, solvedExternally = true),
 ) {
     override fun part1(input: List<String>): Long {
         return input.map { it.parseMachine() }
@@ -28,32 +28,17 @@ class Day10 : Day(
 
     override fun part2(input: List<String>): Long {
         return -1L // not yet solved in kotlin
-//        return input.map { it.parseMachine() }.asSequence()
-//            .map { it.minStepsJoltage().also { println(it) } }
-//            .sum()
-//            .sumOf {
-//                it.minStepsJoltage().also {
-//                    println(it)
-//                }
-//            }
     }
 }
 
 fun main() {
     Day10().execute().printResults()
-
 }
 
 private fun Triple<List<Boolean>, List<List<Int>>, List<Int>>.minSteps(): Long {
     val (machine, buttons, _) = this
     val target = machine.map { false }
     return minSteps(target, machine, buttons)
-}
-
-private fun Triple<List<Boolean>, List<List<Int>>, List<Int>>.minStepsJoltage(): Long {
-    val (_, buttons, joltages) = this
-    val start = joltages.map { 0 }
-    return minStepsJoltage(joltages, start, buttons)
 }
 
 private val cache = mutableMapOf<Pair<List<Boolean>, List<List<Int>>>, Long>()
