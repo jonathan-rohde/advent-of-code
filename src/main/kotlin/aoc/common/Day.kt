@@ -1,6 +1,8 @@
 package aoc.common
 
+import aoc.common.downloader.Answers
 import aoc.common.downloader.answerProvider
+import aoc.common.downloader.finalDayOf
 import aoc.common.downloader.inputDataProvider
 import kotlin.time.Duration
 import kotlin.time.TimedValue
@@ -43,14 +45,24 @@ abstract class Day(
             part1 = part1Result,
             part2 = part2Result,
             answerPart1 = answers?.let { expected -> part1Result?.let { checkAnswer(it, expected.part1) } },
-            answerPart2 = answers?.let { expected -> part2Result?.let { checkAnswer(it, expected.part2) } }
+            answerPart2 = answers?.let { expected -> part2Result?.let { checkPart2Answer(it, expected) } }
         )
     }
 
+    private fun checkPart2Answer(result: PartResult, answers: Answers): AnswerCheck =
+        if (day == finalDayOf(year)) {
+            AnswerCheck(if (answers.complete) AnswerStatus.FINAL_STAR_CLAIMED else AnswerStatus.FINAL_STAR_PENDING)
+        } else {
+            checkAnswer(result, answers.part2)
+        }
+
     private fun checkAnswer(result: PartResult, expected: String?): AnswerCheck {
         val actual = result.value.toString()
-        val failure = if (expected == null || actual == expected) null else "expected $expected but was $actual"
-        return AnswerCheck(expected = expected, failure = failure)
+        return when {
+            expected == null -> AnswerCheck(AnswerStatus.NO_ACCEPTED_ANSWER)
+            actual == expected -> AnswerCheck(AnswerStatus.ACCEPTED, expected)
+            else -> AnswerCheck(AnswerStatus.MISMATCH, expected, "expected $expected but was $actual")
+        }
     }
 
     fun executeTests(): TestResults = TestResults(
@@ -102,9 +114,12 @@ data class TestResult(
     val failure: String?
 )
 
+enum class AnswerStatus { ACCEPTED, MISMATCH, NO_ACCEPTED_ANSWER, FINAL_STAR_CLAIMED, FINAL_STAR_PENDING }
+
 data class AnswerCheck(
-    val expected: String?,
-    val failure: String?
+    val status: AnswerStatus,
+    val expected: String? = null,
+    val failure: String? = null
 )
 
 data class PartResult(
@@ -158,11 +173,13 @@ fun Result.printResults() {
 private fun PartResult?.format(answer: AnswerCheck?): String =
     if (this == null) SOLVED_EXTERNALLY else "$value (${formatTiming()})${answer.format()}"
 
-private fun AnswerCheck?.format(): String = when {
-    this == null -> ""
-    expected == null -> " [no accepted answer]"
-    failure == null -> " [✅ accepted answer]"
-    else -> " [❌ $failure]"
+private fun AnswerCheck?.format(): String = when (this?.status) {
+    null -> ""
+    AnswerStatus.ACCEPTED -> " [✅ accepted answer]"
+    AnswerStatus.MISMATCH -> " [❌ $failure]"
+    AnswerStatus.NO_ACCEPTED_ANSWER -> " [no accepted answer]"
+    AnswerStatus.FINAL_STAR_CLAIMED -> " [⭐ final day, star claimed]"
+    AnswerStatus.FINAL_STAR_PENDING -> " [final day, star not claimed yet]"
 }
 
 private fun TestResult?.format(): String = when {

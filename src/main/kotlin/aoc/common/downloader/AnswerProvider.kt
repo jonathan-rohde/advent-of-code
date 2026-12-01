@@ -11,7 +11,9 @@ import kotlin.io.path.writeText
 internal val answerDownloader = AnswerDownloader(httpClient)
 internal val answerProvider = AnswerProvider(answerDownloader)
 
-data class Answers(val part1: String?, val part2: String?)
+data class Answers(val part1: String?, val part2: String?, val complete: Boolean)
+
+fun finalDayOf(year: Int): Int = if (year >= 2025) 12 else 25
 
 class AnswerProvider(
     private val answerDownloader: AnswerDownloader
@@ -20,7 +22,7 @@ class AnswerProvider(
     fun getAnswers(year: Int, day: Int): Answers {
         val cacheFile = Path("data/answers/$year/day${day.toString().padStart(2, '0')}.txt")
         if (cacheFile.exists()) {
-            return cacheFile.readLines().toAnswers()
+            return cacheFile.readLines().toAnswers(complete = true)
         }
 
         val page = answerDownloader.downloadAnswers(year, day)
@@ -28,10 +30,11 @@ class AnswerProvider(
             cacheFile.parent.createDirectories()
             cacheFile.writeText(page.answers.joinToString("\n"))
         }
-        return page.answers.toAnswers()
+        return page.answers.toAnswers(page.complete)
     }
 
-    private fun List<String>.toAnswers() = Answers(part1 = getOrNull(0), part2 = getOrNull(1))
+    private fun List<String>.toAnswers(complete: Boolean) =
+        Answers(part1 = getOrNull(0), part2 = getOrNull(1), complete = complete)
 }
 
 data class AnswerPage(val answers: List<String>, val complete: Boolean)

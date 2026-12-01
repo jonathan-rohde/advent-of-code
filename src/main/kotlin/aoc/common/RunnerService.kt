@@ -77,10 +77,12 @@ class RunnerService(
     }
 
     private fun printAnswerCheck(day: Int, part: Int, answer: AnswerCheck) {
-        when {
-            answer.expected == null -> print(" | no accepted answer")
-            answer.failure == null -> print(" | answer ✅")
-            else -> {
+        when (answer.status) {
+            AnswerStatus.ACCEPTED -> print(" | answer ✅")
+            AnswerStatus.NO_ACCEPTED_ANSWER -> print(" | no accepted answer")
+            AnswerStatus.FINAL_STAR_CLAIMED -> print(" | final day ⭐")
+            AnswerStatus.FINAL_STAR_PENDING -> print(" | final day, star not claimed yet")
+            AnswerStatus.MISMATCH -> {
                 print(" (ANSWER MISMATCH)")
                 if (!opaqueResults) {
                     print(": ${answer.failure}")
