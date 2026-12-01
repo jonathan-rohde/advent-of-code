@@ -1,30 +1,62 @@
 package aoc.years.y2024
 
 import aoc.common.Day
+import aoc.common.Part
 import aoc.common.printResults
 import utils.toIntList
 import java.util.*
 
-class Day18 : Day(2024, 18, 22L to (6 to 1)) {
+private val testInput = """
+    5,4
+    4,2
+    4,5
+    3,0
+    2,1
+    6,3
+    2,4
+    1,5
+    0,6
+    3,3
+    2,6
+    5,1
+    1,2
+    5,5
+    2,5
+    6,5
+    1,4
+    0,4
+    6,4
+    1,1
+    6,1
+    1,0
+    0,5
+    1,6
+    2,0
+""".trimIndent()
+
+class Day18 : Day(
+    year = 2024,
+    day = 18,
+    part1 = Part(test = 22L, testInput = testInput),
+    part2 = Part(test = "6,1", testInput = testInput),
+) {
     override fun part1(input: List<String>): Long {
         val (dimensions, amount) = if (input.size > 100) 71 to 1024 else 7 to 12
         val flakes = input.parseInput(amount)
         val distances = flakes.dijkstra(dimensions)
-//        printFlakes(flakes, dimensions)
-//        printLength(distances, dimensions)
         return distances[SnowFlake(dimensions - 1, dimensions - 1)]!!.toLong()
     }
 
-    override fun part2(input: List<String>): SnowFlake {
+    override fun part2(input: List<String>): String {
         val (dimensions, amount) = if (input.size > 100) 71 to 1024 else 7 to 12
         val flakes = input.parseInput(input.size)
         for (i in amount .. (dimensions * dimensions)) {
             val distances = flakes.take(i).toSet().dijkstra(dimensions)
             if (SnowFlake(dimensions - 1, dimensions - 1) !in distances) {
-                return flakes.toList()[i - 1]
+                return flakes.toList()[i - 1].getCoordsOutput()
             }
         }
-        return SnowFlake(0, 0)
+        throw IllegalArgumentException("Invalid input")
 
     }
 }
@@ -75,30 +107,6 @@ private fun Set<SnowFlake>.dijkstra(dimension: Int): Map<SnowFlake, Int> {
     return distances
 }
 
-private fun printFlakes(flakes: Set<SnowFlake>, dimension: Int) {
-    for (y in 0 until dimension) {
-        for (x in 0 until dimension) {
-            if (SnowFlake(x, y) in flakes) {
-                print("#")
-            } else {
-                print(".")
-            }
-        }
-        println()
-    }
-}
-
-
-private fun printLength(distances: Map<SnowFlake, Int>, dimension: Int) {
-    val pad = distances.values.max().toString().length + 2
-    for (y in 0 until dimension) {
-        for (x in 0 until dimension) {
-            if (SnowFlake(x, y) in distances) {
-                print(distances[SnowFlake(x, y)]!!.toString().padStart(pad))
-            } else {
-                print(".".padStart(pad))
-            }
-        }
-        println()
-    }
+private fun SnowFlake.getCoordsOutput(): String {
+    return "${first},${second}"
 }
