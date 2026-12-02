@@ -53,29 +53,27 @@ private fun List<Long>.fillUntil(
     targetWeight: Long,
     qe: Long = 1,
     weight: Long = 0,
-    usedBoxes: Set<Long> = emptySet()
+    usedBoxes: Int = 0,
+    index: Int = 0
 ): Pair<Long, Int> {
-    if (weight == targetWeight) return qe to usedBoxes.size
-    if (isEmpty()) return Long.MAX_VALUE to Int.MAX_VALUE
+    if (weight == targetWeight) return qe to usedBoxes
+    if (index !in indices) return Long.MAX_VALUE to Int.MAX_VALUE
     if (weight > targetWeight) return Long.MAX_VALUE to Int.MAX_VALUE
 
-    val useBox = drop(1).fillUntil(
+    val useBox = fillUntil(
         targetWeight = targetWeight,
-        qe = (qe * this.first()).takeIf { it > 0 } ?: Long.MAX_VALUE,
-        weight = (weight + this.first()).takeIf { it > 0 } ?: Long.MAX_VALUE,
-        usedBoxes = usedBoxes + first()
+        qe = (qe * this[index]).takeIf { it > 0 } ?: Long.MAX_VALUE,
+        weight = (weight + this[index]).takeIf { it > 0 } ?: Long.MAX_VALUE,
+        usedBoxes = usedBoxes + 1,
+        index = index + 1
     )
-    val notUseBox = drop(1).fillUntil(
+    val notUseBox = fillUntil(
         targetWeight = targetWeight,
         qe = qe,
         weight = weight,
-        usedBoxes
+        usedBoxes = usedBoxes,
+        index = index + 1
     )
 
-    return listOf(useBox, notUseBox)
-        .sortedWith(
-            compareBy(
-                { it.second }, { it.first }
-        ))
-        .first()
+    return minOf(useBox, notUseBox, compareBy({ it.second }, { it.first }))
 }
