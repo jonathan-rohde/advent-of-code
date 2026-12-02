@@ -32,6 +32,7 @@ private val usage = """
       --show-results    show test failure details
       --test-only       only run the sample tests, never load or download the real input
       --verify          compare real-input results with your accepted answers from the puzzle page
+      --readme          update this year's results table in README.md (implies --verify)
       --help            show this help
 """.trimIndent()
 
@@ -42,6 +43,7 @@ private data class Options(
     val opaqueResults: Boolean = true,
     val testOnly: Boolean = false,
     val verify: Boolean = false,
+    val readme: Boolean = false,
     val help: Boolean = false,
 )
 
@@ -62,7 +64,8 @@ fun main(args: Array<String>) {
 
     ExecutionSettings.runs = options.runs
     ExecutionSettings.testOnly = options.testOnly
-    ExecutionSettings.verify = options.verify
+    ExecutionSettings.verify = options.verify || options.readme
+    ExecutionSettings.readme = options.readme
     year().execute(options.days, options.opaqueResults)
 
     if (RunStatus.failures.isNotEmpty()) {
@@ -82,11 +85,13 @@ private fun parseOptions(args: Array<String>): Options {
             "--show-results" -> options.copy(opaqueResults = false)
             "--test-only" -> options.copy(testOnly = true)
             "--verify" -> options.copy(verify = true)
+            "--readme" -> options.copy(readme = true)
             "--help", "-h" -> options.copy(help = true)
             else -> throw IllegalArgumentException("Unknown argument: $arg")
         }
     }
     require(!(options.testOnly && options.verify)) { "--test-only and --verify cannot be combined" }
+    require(!(options.testOnly && options.readme)) { "--test-only and --readme cannot be combined" }
     return options
 }
 

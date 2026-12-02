@@ -1,5 +1,7 @@
 package aoc.common
 
+import stats.DayRun
+import stats.ReadmeResults
 import kotlin.time.measureTime
 
 object RunStatus {
@@ -20,21 +22,26 @@ class RunnerService(
     fun execute(limit: List<Int> = emptyList()) {
         println("#########\n# $year \n#########")
         println("Day | Time")
+        val runs = mutableListOf<DayRun>()
         val overall = measureTime {
             days.filter { limit.isEmpty() || it.day in limit }.forEach { day ->
-                if (ExecutionSettings.testOnly) executeTests(day) else executeDay(day)
+                if (ExecutionSettings.testOnly) executeTests(day) else runs += executeDay(day)
             }
         }
         println("Overall | $overall")
+        if (ExecutionSettings.readme) {
+            ReadmeResults.update(year, runs, ExecutionSettings.runs)
+        }
     }
 
-    private fun executeDay(day: Day) {
-        runCatching { day.execute() }
+    private fun executeDay(day: Day): DayRun {
+        val result = runCatching { day.execute() }
             .onSuccess { result ->
                 printPart(day.day, 1, result.part1, result.testPart1, result.answerPart1)
                 printPart(day.day, 2, result.part2, result.testPart2, result.answerPart2)
             }
             .onFailure { error -> printFailure(day, error) }
+        return DayRun(day.day, result.getOrNull())
     }
 
     private fun executeTests(day: Day) {
