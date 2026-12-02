@@ -15,8 +15,8 @@ private val testInput = """
 class Day20 : Day(
     year = 2015,
     day = 20,
-    part1 = Part(test = 6, testInput = testInput),
-    part2 = Part(test = null, testInput = testInput),
+    part1 = Part(test = 6, testInput = testInput, allowNarrowTypes = true),
+    part2 = Part(test = null, testInput = testInput, allowNarrowTypes = true),
 ) {
 
     override fun part1(input: List<String>): Any {
@@ -39,23 +39,24 @@ class Day20 : Day(
 }
 
 private fun generateHouses(limit: Int): List<Int> {
-    val result = MutableList(limit + 1) { 0 }
+    val result = IntArray(limit + 1)
     (1..limit).forEach { i ->
         (i .. limit step i).forEach {index ->
             result[index] += i * 10
         }
     }
-    return result
+    return result.toList()
 }
 
 
 private fun generateSecondHouses(limit: Int): List<Int> {
-    val result = MutableList(limit * 50 + 1) { 0 }
+    val result = IntArray(limit + 1)
     (1..limit).forEach { i ->
-        (1..50).forEach {index ->
+        val howManyIFitIn = minOf(50, limit / i)
+        (1..howManyIFitIn).forEach {index ->
             val house = index * i
             result[house] += i * 11
         }
     }
-    return result
+    return result.toList()
 }
