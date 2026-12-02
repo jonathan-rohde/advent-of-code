@@ -9,7 +9,7 @@ class Year2026 : Year {
             days = listOf(
                 // Add your days here
                 Day01(),
-//                Day02(),
+                Day02(),
 //                Day03(),
 //                Day04(),
 //                Day05(),
