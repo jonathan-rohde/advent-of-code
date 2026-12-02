@@ -1,13 +1,55 @@
 package aoc.years.y2023
 
 import aoc.common.Day
+import aoc.common.Part
 import aoc.common.printResults
 import utils.toLongList
 
-class Day05 : Day(year = 2023, day = 5, test = 35L to 46L) {
+private val testInput = """
+    seeds: 79 14 55 13
+
+    seed-to-soil map:
+    50 98 2
+    52 50 48
+
+    soil-to-fertilizer map:
+    0 15 37
+    37 52 2
+    39 0 15
+
+    fertilizer-to-water map:
+    49 53 8
+    0 11 42
+    42 0 7
+    57 7 4
+
+    water-to-light map:
+    88 18 7
+    18 25 70
+
+    light-to-temperature map:
+    45 77 23
+    81 45 19
+    68 64 13
+
+    temperature-to-humidity map:
+    0 69 1
+    1 0 69
+
+    humidity-to-location map:
+    60 56 37
+    56 93 4
+""".trimIndent()
+
+class Day05 : Day(
+    year = 2023,
+    day = 5,
+    part1 = Part(test = 35L, testInput = testInput),
+    part2 = Part(test = 46L, testInput = testInput),
+) {
     override fun part1(input: List<String>): Any {
         val seedMap = input.parseSeedMap(::parseSeeds)
-        return seedMap.findSmallesLocation()
+        return seedMap.findSmallesLocationEasy()
     }
 
     override fun part2(input: List<String>): Any {
@@ -52,6 +94,15 @@ private fun SeedMap.maximum(): Long =
         .map { it.second }
         .maxBy { it.endInclusive }
         .endInclusive
+
+private fun SeedMap.findSmallesLocationEasy(): Long {
+    return seeds.minOf {
+        listOf(soil, fertilizer, water, light, temperature, humidiy, location)
+            .fold(it.startInclusive) { num, map ->
+                determineTarget(num, map)
+            }
+    }
+}
 
 private fun SeedMap.findSmallesLocation(): Long {
     val min = minimum()
