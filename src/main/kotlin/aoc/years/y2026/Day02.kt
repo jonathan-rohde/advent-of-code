@@ -13,8 +13,8 @@ private const val PATTERN = "roygbv"
 class Day02 : Day(
     year = 2026,
     day = 2,
-    part1 = Part(test = 16, testInput = "obbvb"),
-    part2 = Part(test = 32, testInput = "rybryb"),
+    part1 = Part(test = 16, testInput = "obbvb", allowNarrowTypes = true),
+    part2 = Part(test = 32, testInput = "rybryb", allowNarrowTypes = true),
 ) {
     override fun part1(input: List<String>): Any {
         return solve(input[0])

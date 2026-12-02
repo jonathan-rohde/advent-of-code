@@ -14,6 +14,7 @@ data class Part(
     val testLimit: Int = 0,
     val limit: Int = 0,
     val solvedExternally: Boolean = false,
+    val allowNarrowTypes: Boolean = false,
 )
 
 internal const val SOLVED_EXTERNALLY = "solved externally"
@@ -34,8 +35,8 @@ abstract class Day(
         val tests = executeTests()
 
         val input = inputDataProvider.getInputData(year, day)
-        val part1Result = if (part1.isSolvedExternally) null else runPart(input, part1?.limit ?: 0, runs, ::part1).also { it.warn(1) }
-        val part2Result = if (part2.isSolvedExternally) null else runPart(input, part2?.limit ?: 0, runs, ::part2).also { it.warn(2) }
+        val part1Result = if (part1.isSolvedExternally) null else runPart(input, part1?.limit ?: 0, runs, ::part1).also { it.warn(1, part1) }
+        val part2Result = if (part2.isSolvedExternally) null else runPart(input, part2?.limit ?: 0, runs, ::part2).also { it.warn(2, part2) }
 
         val answers = if (ExecutionSettings.verify) answerProvider.getAnswers(year, day) else null
 
@@ -84,8 +85,8 @@ abstract class Day(
     private fun runPart(input: List<String>, limit: Int, runs: Int, partFunction: (List<String>, Int) -> Any): PartResult =
         List(runs) { measureTimedValue { partFunction(input, limit) } }.toPartResult()
 
-    private fun PartResult.warn(part: Int) {
-        when (value) {
+    private fun PartResult.warn(part: Int, config: Part?) {
+        if (config?.allowNarrowTypes != true) when (value) {
             is Int -> errorPrintln("Day $day, Part $part 🔥 Part returned Int, consider using Long to avoid overflow.")
             is Float -> errorPrintln("Day $day, Part $part 🔥 Part returned Float, consider using Double or BigDecimal to avoid overflow.")
         }
