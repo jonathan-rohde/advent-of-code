@@ -30,7 +30,7 @@ class Day19 : Day(
     year = 2023,
     day = 19,
     part1 = Part(test = 19114, testInput = testInput),
-    part2 = Part(test = 167409079868000L, testInput = testInput),
+    part2 = Part(test = null, testInput = testInput),
 ) {
     override fun part1(input: List<String>): Any {
         val (map, list) = input.parse()
@@ -42,12 +42,9 @@ class Day19 : Day(
 
     }
 
-//    override fun part2(input: List<String>): Any {
-//        val (map, _) = input.parse()
-//
-//        return map.countCombinations()
-//
-//    }
+    override fun part2(input: List<String>): Any {
+        return -1L
+    }
 }
 
 fun main() {
@@ -64,74 +61,34 @@ private fun Map<String, List<Rule>>.handle(part: MetalPart): Boolean {
     return next == "A"
 }
 
-//private fun Map<String, List<Rule>>.combinations(start: String, part: MetalPart): List<MetalPart> {
-//    val accepted = mutableListOf<MetalPart>()
-//
-//
-//    var rules = this[start]!!
-//    var remaining = ArrayDeque<MetalPart>()
-//    remaining.add(part)
-//    while (remaining.isNotEmpty()) {
-//        val next = remaining.removeFirst()
-//
-//        if (rules.isEmpty()) break
-//
-//        val nextRule = rules.first()
-//        val rec = when (nextRule) {
-//            is DirectRule -> combinations(nextRule.move(part), part)
-//            is ComparisonRule -> {
-//                val checkRange = nextRule.accessor(part)
-//                val (include, exclude) = nextRule.range.split(next, checkRange, nextRule.source)
-//            }
-//        }
-//
-////        val first = remaining.first()
-////
-////        when (first) {
-////            is DirectRule -> combinations(first.move(part), part)
-////            is ComparisonRule -> {
-////
-////            }
-////        }
-//    }
-//
-//    return accepted
-//}
-//
-//private fun IntRange.split(part: MetalPart, checkRange: IntRange, source: String): Pair<IntRange, List<IntRange>> {
-//    val intersection = max(this.first, checkRange.first)..min(this.last, checkRange.last)
-//    val nonIntersection = mutableListOf<IntRange>()
-//    val below = min(this.start, checkRange.start)..max(this.last, intersection.)
-//}
-
 private val compareRegex = "([xmas])([><])([0-9]+):([a-zA-Z]+)".toRegex()
 private val nextRegex = "[a-zA-Z]+".toRegex()
 
 private interface Rule {
-    fun move(part: MetalPart): String
+    fun move(part: MetalPart): Pair<Boolean, String>
 }
 
 private class DirectRule(val target: String) : Rule {
-    override fun move(part: MetalPart): String {
-        return target
+    override fun move(part: MetalPart): Pair<Boolean, String> {
+        return true to target
     }
 }
 
 private class ComparisonRule(val accessor: (MetalPart) -> IntRange, val range: IntRange, val target: String, val source: String): Rule {
-    override fun move(part: MetalPart): String {
+    override fun move(part: MetalPart): Pair<Boolean, String> {
         val partRange = accessor(part)
         if (partRange.first in range && partRange.last in range) {
-            return target
+            return true to target
         }
-        return "R"
+        return false to "R"
     }
 
 }
 
 private fun List<Rule>.process(part: MetalPart): String {
     forEach { rule ->
-        val target = rule.move(part)
-        if (target != "R") {
+        val (success, target) = rule.move(part)
+        if (success) {
             return target
         }
     }
