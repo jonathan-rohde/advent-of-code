@@ -23,10 +23,10 @@ Times are medians on the machine named under each table, refreshed manually with
 
 | Day | Part 1 | Part 2 | Time part 1 | Time part 2 |
 |----:|:------:|:------:|------------:|------------:|
-| 1 | ⭐ | ⭐ | 921us | 711us |
-| 2 | ⭐ | ⭐ | 166us | 552us |
-| 3 | ⭐ | ⭐ | 2.2ms | 139.9ms |
-| 4 | ⚪ | ⚪ | – | – |
+| 1 | ⭐ | ⭐ | 900us | 721us |
+| 2 | ⭐ | ⭐ | 169us | 557us |
+| 3 | ⭐ | ⭐ | 1.1ms | 26.3ms |
+| 4 | ⭐ | ⭐ | 922us | 907us |
 | 5 | ⚪ | ⚪ | – | – |
 | 6 | ⚪ | ⚪ | – | – |
 | 7 | ⚪ | ⚪ | – | – |
@@ -35,9 +35,9 @@ Times are medians on the machine named under each table, refreshed manually with
 | 10 | ⚪ | ⚪ | – | – |
 | 11 | ⚪ | ⚪ | – | – |
 | 12 | ⚪ | ⚪ | – | – |
-| **Total** | **6/24 ⭐** | | **144.4ms** | |
+| **Total** | **8/24 ⭐** | | **31.6ms** | |
 
-_Median of 5 runs · Apple M3 Max · Java 25.0.4.1 · updated 2026-12-03_
+_Median of 5 runs · Apple M3 Max · Java 25.0.4.1 · updated 2026-12-04_
 <!-- aoc:2026:end -->
 
 <!-- aoc:2025:start -->

@@ -10,7 +10,13 @@ year=$1
 day=$2
 dayLong=$(printf "%02d" "$((10#$day))")
 
-scriptDir=$(cd "$(dirname "$0")" && pwd)
+scriptPath="${BASH_SOURCE[0]}"
+while [ -L "$scriptPath" ]; do
+    linkDir=$(cd "$(dirname "$scriptPath")" && pwd)
+    scriptPath=$(readlink "$scriptPath")
+    [[ "$scriptPath" != /* ]] && scriptPath="$linkDir/$scriptPath"
+done
+scriptDir=$(cd "$(dirname "$scriptPath")" && pwd)
 directory="$scriptDir/../aoc/years/y$year"
 dayFile="$directory/Day$dayLong.kt"
 yearFile="$directory/Year$year.kt"

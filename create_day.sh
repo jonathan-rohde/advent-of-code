@@ -1,0 +1,1 @@
+src/main/kotlin/template/create_day.sh
