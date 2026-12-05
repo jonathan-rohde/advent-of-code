@@ -13,6 +13,8 @@ data class Part(
     val testInput: String = "",
     val testLimit: Int = 0,
     val limit: Int = 0,
+    val testParams: Any? = null,
+    val params: Any? = null,
     val solvedExternally: Boolean = false,
     val allowNarrowTypes: Boolean = false,
 )
@@ -35,8 +37,8 @@ abstract class Day(
         val tests = executeTests()
 
         val input = inputDataProvider.getInputData(year, day)
-        val part1Result = if (part1.isSolvedExternally) null else runPart(input, part1?.limit ?: 0, runs, ::part1).also { it.warn(1, part1) }
-        val part2Result = if (part2.isSolvedExternally) null else runPart(input, part2?.limit ?: 0, runs, ::part2).also { it.warn(2, part2) }
+        val part1Result = if (part1.isSolvedExternally) null else runPart(input, part1?.limit ?: 0, part1?.params, runs, ::part1).also { it.warn(1, part1) }
+        val part2Result = if (part2.isSolvedExternally) null else runPart(input, part2?.limit ?: 0, part2?.params, runs, ::part2).also { it.warn(2, part2) }
 
         val answers = if (ExecutionSettings.verify) answerProvider.getAnswers(year, day) else null
 
@@ -71,9 +73,9 @@ abstract class Day(
         testPart2 = part2?.takeUnless { it.solvedExternally }?.let { runTest(it, ::part2) },
     )
 
-    private fun runTest(part: Part, partFunction: (List<String>, Int) -> Any): TestResult? {
+    private fun runTest(part: Part, partFunction: (List<String>, Int, Any?) -> Any): TestResult? {
         val expected = part.test ?: return null
-        val (value, duration) = measureTimedValue { partFunction(part.testInput.toInputLines(), part.testLimit) }
+        val (value, duration) = measureTimedValue { partFunction(part.testInput.toInputLines(), part.testLimit, part.testParams) }
         val failure = if (value == expected) {
             null
         } else {
@@ -82,8 +84,8 @@ abstract class Day(
         return TestResult(value = value, duration = duration, failure = failure)
     }
 
-    private fun runPart(input: List<String>, limit: Int, runs: Int, partFunction: (List<String>, Int) -> Any): PartResult =
-        List(runs) { measureTimedValue { partFunction(input, limit) } }.toPartResult()
+    private fun runPart(input: List<String>, limit: Int, params: Any?, runs: Int, partFunction: (List<String>, Int, Any?) -> Any): PartResult =
+        List(runs) { measureTimedValue { partFunction(input, limit, params) } }.toPartResult()
 
     private fun PartResult.warn(part: Int, config: Part?) {
         if (config?.allowNarrowTypes != true) when (value) {
@@ -102,6 +104,9 @@ abstract class Day(
 
     open fun part1(input: List<String>, limit: Int): Any = part1(if (limit > 0) input.take(limit) else input)
     open fun part2(input: List<String>, limit: Int): Any = part2(if (limit > 0) input.take(limit) else input)
+
+    open fun part1(input: List<String>, limit: Int, params: Any?): Any = part1(input, limit)
+    open fun part2(input: List<String>, limit: Int, params: Any?): Any = part2(input, limit)
 }
 
 data class TestResults(
