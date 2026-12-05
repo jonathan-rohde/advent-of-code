@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="2023 verify readme" type="JetRunConfigurationType">
+    <option name="MAIN_CLASS_NAME" value="aoc.MainKt" />
+    <module name="advent-of-code.main" />
+    <option name="PROGRAM_PARAMETERS" value="--year 2023 --runs 5 --verify --readme" />
+    <shortenClasspath name="NONE" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
