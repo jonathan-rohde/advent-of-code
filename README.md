@@ -23,21 +23,21 @@ Times are medians on the machine named under each table, refreshed manually with
 
 | Day | Part 1 | Part 2 | Time part 1 | Time part 2 |
 |----:|:------:|:------:|------------:|------------:|
-| 1 | ⭐ | ⭐ | 1.3ms | 995us |
-| 2 | ⭐ | ⭐ | 244us | 992us |
-| 3 | ⭐ | ⭐ | 1.8ms | 31.4ms |
-| 4 | ⭐ | ⭐ | 1.4ms | 1.9ms |
-| 5 | ⭐ | ⭐ | 121us | 4.2ms |
-| 6 | ⚪ | ⚪ | – | – |
+| 1 | ⭐ | ⭐ | 1.4ms | 1.0ms |
+| 2 | ⭐ | ⭐ | 250us | 885us |
+| 3 | ⭐ | ⭐ | 1.7ms | 31.1ms |
+| 4 | ⭐ | ⭐ | 1.3ms | 1.8ms |
+| 5 | ⭐ | ⭐ | 157us | 4.5ms |
+| 6 | ⭐ | ⭐ | 18.0ms | 7.8ms |
 | 7 | ⚪ | ⚪ | – | – |
 | 8 | ⚪ | ⚪ | – | – |
 | 9 | ⚪ | ⚪ | – | – |
 | 10 | ⚪ | ⚪ | – | – |
 | 11 | ⚪ | ⚪ | – | – |
 | 12 | ⚪ | ⚪ | – | – |
-| **Total** | **10/24 ⭐** | | **44.4ms** | |
+| **Total** | **12/24 ⭐** | | **69.9ms** | |
 
-_Median of 5 runs · AMD Ryzen 7 5800X 8-Core Processor · Java 25.0.5.1 · updated 2026-12-05_
+_Median of 5 runs · AMD Ryzen 7 5800X 8-Core Processor · Java 25.0.5.1 · updated 2026-12-06_
 <!-- aoc:2026:end -->
 
 <!-- aoc:2025:start -->

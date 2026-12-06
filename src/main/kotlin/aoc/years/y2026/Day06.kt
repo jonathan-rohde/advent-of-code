@@ -4,7 +4,7 @@ import aoc.common.Day
 import aoc.common.Part
 import aoc.common.printResults
 import utils.toIntList
-import kotlin.math.abs
+import kotlin.collections.set
 import kotlin.math.sqrt
 
 fun main() {
@@ -49,14 +49,9 @@ class Day06 : Day(
         val positionToId = mutableMapOf<Point, Int>()
 
         val corner = graph.getAnyCorner()
-        idToPosition[corner.id] = Point(0, 0)
-        positionToId[Point(0, 0)] = corner.id
-
-        idToPosition[corner.neighours[0]] = Point(1, 0)
-        positionToId[Point(1, 0)] = corner.neighours[0]
-
-        idToPosition[corner.neighours[1]] = Point(0, 1)
-        positionToId[Point(0, 1)] = corner.neighours[1]
+        place(idToPosition, positionToId, corner.id, Point(0, 0))
+        place(idToPosition, positionToId, corner.neighours[0], Point(1, 0))
+        place(idToPosition, positionToId, corner.neighours[1], Point(0, 1))
 
         for (y in 0..<gridSize) {
             for (x in 0..<gridSize) {
@@ -66,40 +61,39 @@ class Day06 : Day(
                     position.isInside() -> {
                         val above = positionToId[position.above()]!!
                         val left = positionToId[position.left()]!!
-                        val validNeighbour = graph.values.filter { it.neighours.containsAll(listOf(above, left)) }
-                            .firstOrNull { it.id !in idToPosition }
+                        val validNeighbour = graph[above]!!.neighours.intersect(graph[left]!!.neighours.toSet())
+                            .singleOrNull { it !in idToPosition }
                         require(validNeighbour != null) { "Found no valid neighbour at $position"}
-                        idToPosition[validNeighbour.id] = position
-                        positionToId[position] = validNeighbour.id
+                        place(idToPosition, positionToId, validNeighbour, position)
                     }
                     position.isTopRow() -> {
                         val left = positionToId[position.left()]!!
-                        val neighbours = graph.values.filter { it.neighours.contains(left) }
-                            .filter { it.id !in idToPosition }
+                        val neighbours = graph[left]!!.neighours
+                            .filter { it !in idToPosition }
                         require(neighbours.size == 2) { "Should have two neighbours, but found ${neighbours.size}"}
-                        val match = neighbours.minBy { (_, n) -> n.size }
-
-                        idToPosition[match.id] = position
-                        positionToId[position] = match.id
+                        val match = neighbours.minBy { n -> graph[n]!!.neighours.size }
+                        place(idToPosition, positionToId, match, position)
                     }
                     position.isFirstColum() -> {
                         val above = positionToId[position.above()]!!
-                        val validNeighbour = graph.values.filter { it.neighours.contains(above) }
-                            .firstOrNull { it.id !in idToPosition }
+                        val validNeighbour = graph[above]!!.neighours
+                            .singleOrNull { it !in idToPosition }
                         require(validNeighbour != null) { "Found no valid neighbour at $position"}
-                        idToPosition[validNeighbour.id] = position
-                        positionToId[position] = validNeighbour.id
+                        place(idToPosition, positionToId, validNeighbour, position)
                     }
                 }
             }
         }
-
-        val rotatedGrid = idToPosition.align(anchors)
-        val offsetGrid = rotatedGrid.moveTo(anchors)
+        val offsetGrid = idToPosition.align(anchors)
 
         val position2026 = offsetGrid[params.lookup]!!
         return "${position2026.x},${position2026.y}"
     }
+}
+
+private fun place(ids: MutableMap<Int, Point>, positions: MutableMap<Point, Int>, id: Int, position: Point) {
+    ids[id] = position
+    positions[position] = id
 }
 
 private fun Map<Int, Node>.getAnyCorner(): Node {
@@ -139,31 +133,18 @@ private fun MutableList<Node>.removeBorders() {
 private fun Map<Int, Point>.align(anchors: Map<Int, Point>): Map<Int, Point> {
     var that = this
     (0..3).forEach { _ ->
-        if (that.isAligned(anchors)) return that
-        val mirrored = that.mirrorDiagonal()
-        if (mirrored.isAligned(anchors)) return mirrored
+        that.alignedOrNull(anchors)?.let { return it }
+        that.mirrorDiagonal().alignedOrNull(anchors)?.let { return it }
         that = that.rotate90()
     }
 
     error("Can't align anchors")
 }
 
-private fun Map<Int, Point>.isAligned(anchors: Map<Int, Point>): Boolean {
-    val origin1 = this[1]
-    val target1 = anchors[1]
-
-    val offsetX = target1!!.x - origin1!!.x
-    val offsetY = target1.y - origin1.y
-
-    val point2 = this[2]!!.let {
-        Point(it.x + offsetX, it.y + offsetY)
+private fun Map<Int, Point>.alignedOrNull(anchors: Map<Int, Point>) =
+    moveTo(anchors).let { newLocations ->
+        newLocations.takeIf { newLocations[2] == anchors[2] && newLocations[3] == anchors[3] }
     }
-    val point3 = this[3]!!.let {
-        Point(it.x + offsetX, it.y + offsetY)
-    }
-
-    return point2 == anchors[2] && point3 == anchors[3]
-}
 
 private fun Map<Int, Point>.rotate90(): Map<Int, Point> {
     return mapValues { (_, value) ->
