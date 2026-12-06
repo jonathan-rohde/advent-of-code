@@ -13,7 +13,7 @@ class Year2026 : Year {
                 Day03(),
                 Day04(),
                 Day05(),
-//                Day06(),
+                Day06(),
 //                Day07(),
 //                Day08(),
 //                Day09(),
