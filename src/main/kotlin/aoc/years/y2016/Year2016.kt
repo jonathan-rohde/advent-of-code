@@ -19,7 +19,7 @@ class Year2016 : Year {
                 Day09(),
                 Day10(),
                 Day11(),
-//                Day12(),
+                Day12(),
 //                Day13(),
 //                Day14(),
 //                Day15(),
