@@ -23,21 +23,21 @@ Times are medians on the machine named under each table, refreshed manually with
 
 | Day | Part 1 | Part 2 | Time part 1 | Time part 2 |
 |----:|:------:|:------:|------------:|------------:|
-| 1 | ⭐ | ⭐ | 958us | 752us |
-| 2 | ⭐ | ⭐ | 168us | 547us |
-| 3 | ⭐ | ⭐ | 1.2ms | 26.7ms |
-| 4 | ⭐ | ⭐ | 931us | 849us |
-| 5 | ⭐ | ⭐ | 74us | 3.5ms |
-| 6 | ⭐ | ⭐ | 9.8ms | 5.0ms |
-| 7 | ⭐ | ⭐ | 4.4ms | 834.9ms |
-| 8 | ⭐ | ⭐ | 10us | 127.7ms |
-| 9 | ⚪ | ⚪ | – | – |
+| 1 | ⭐ | ⭐ | 874us | 724us |
+| 2 | ⭐ | ⭐ | 165us | 534us |
+| 3 | ⭐ | ⭐ | 1.2ms | 26.1ms |
+| 4 | ⭐ | ⭐ | 915us | 820us |
+| 5 | ⭐ | ⭐ | 82us | 3.6ms |
+| 6 | ⭐ | ⭐ | 10.2ms | 5.9ms |
+| 7 | ⭐ | ⭐ | 4.5ms | 854.4ms |
+| 8 | ⭐ | ⭐ | 12us | 127.8ms |
+| 9 | ⭐ | ⭐ | 35.5ms | 2.71s |
 | 10 | ⚪ | ⚪ | – | – |
 | 11 | ⚪ | ⚪ | – | – |
 | 12 | ⚪ | ⚪ | – | – |
-| **Total** | **16/24 ⭐** | | **1.02s** | |
+| **Total** | **18/24 ⭐** | | **3.78s** | |
 
-_Median of 5 runs · Apple M3 Max · Java 25.0.4.1 · updated 2026-12-08_
+_Median of 5 runs · Apple M3 Max · Java 25.0.4.1 · updated 2026-12-09_
 <!-- aoc:2026:end -->
 
 <!-- aoc:2025:start -->

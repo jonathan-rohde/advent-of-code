@@ -337,7 +337,7 @@ class Day09 : Day(
                 'L' to UP_RIGHT,
                 'J' to UP_LEFT
             )
-            fun fromChar(ch: Char) = lookupTable[ch]!!
+            fun fromChar(ch: Char) = Shape.entries.first { it.symbol == ch }
         }
     }
 }
