@@ -3,7 +3,6 @@ package aoc.years.y2026
 import aoc.common.Day
 import aoc.common.Part
 import aoc.common.printResults
-import kotlin.collections.sumOf
 
 fun main() {
     Day09().execute().printResults()
@@ -34,7 +33,7 @@ class Day09 : Day(
             .toTypedArray().let {
                 it.findFullGrid(it.sumOf { it.count { it != '#' } })
             }
-        return result.printCosts()
+        return result.calculateCosts()
     }
 
     override fun part2(input: List<String>): Any {
@@ -47,7 +46,7 @@ class Day09 : Day(
             .let {
                 it.findLoop(it.sumOf { it.count { it != '#' } })!!
             }
-            .printCosts()
+            .calculateCosts()
     }
 
     private fun Array<CharArray>.findLoop(fullLoopLength: Int): Array<CharArray>? {
@@ -90,7 +89,7 @@ class Day09 : Day(
         }
 
         while (stepsTaken <= requiredSteps) {
-            if (this[current.row][current.col] in setOf('.', '#') ) return false
+            if (this[current.row][current.col] in setOf('.', '#')) return false
             if (current == start && stepsTaken == requiredSteps) return true
 
             if (current == start && stepsTaken > 0 && stepsTaken < requiredSteps) return false
@@ -101,72 +100,89 @@ class Day09 : Day(
                         Direction.UP -> {
                             current = Point(current.row - 1, current.col)
                         }
+
                         Direction.DOWN -> {
                             current = Point(current.row + 1, current.col)
                         }
+
                         else -> error("Invalid move")
                     }
                 }
+
                 '-' -> {
                     when (direction) {
                         Direction.LEFT -> {
                             current = Point(current.row, current.col - 1)
                         }
+
                         Direction.RIGHT -> {
                             current = Point(current.row, current.col + 1)
                         }
+
                         else -> error("invalid move")
                     }
                 }
+
                 'F' -> {
                     when (direction) {
                         Direction.UP -> {
                             current = Point(current.row, current.col + 1)
                             direction = Direction.RIGHT
                         }
+
                         Direction.LEFT -> {
                             current = Point(current.row + 1, current.col)
                             direction = Direction.DOWN
                         }
+
                         else -> error("Invalid move")
                     }
                 }
+
                 '7' -> {
-                    when(direction) {
+                    when (direction) {
                         Direction.RIGHT -> {
                             current = Point(current.row + 1, current.col)
                             direction = Direction.DOWN
                         }
+
                         Direction.UP -> {
                             current = Point(current.row, current.col - 1)
                             direction = Direction.LEFT
                         }
+
                         else -> error("Invalid move")
                     }
                 }
+
                 'L' -> {
                     when (direction) {
                         Direction.DOWN -> {
                             current = Point(current.row, current.col + 1)
                             direction = Direction.RIGHT
                         }
+
                         Direction.LEFT -> {
                             current = Point(current.row - 1, current.col)
                             direction = Direction.UP
                         }
+
                         else -> error("Invalid move")
                     }
                 }
+
                 'J' -> {
                     when (direction) {
                         Direction.DOWN -> {
                             current = Point(current.row, current.col - 1)
                             direction = Direction.LEFT
                         }
+
                         Direction.RIGHT -> {
                             current = Point(current.row - 1, current.col)
                             direction = Direction.UP
                         }
+
                         else -> error("Invalid move")
                     }
                 }
@@ -177,8 +193,16 @@ class Day09 : Day(
         return false
     }
 
-    private enum class Direction {
-        UP, DOWN, LEFT, RIGHT
+    private enum class Direction(val offset: Pair<Int, Int>) {
+        UP(Pair(-1, 0)), DOWN(Pair(1, 0)), LEFT(Pair(0, -1)), RIGHT(Pair(0, 1));
+
+        val opposite: Direction
+            get() = when (this) {
+                UP -> DOWN
+                DOWN -> UP
+                LEFT -> RIGHT
+                RIGHT -> LEFT
+            }
     }
 
     private fun Array<CharArray>.findStart(): Point? {
@@ -227,96 +251,23 @@ class Day09 : Day(
     }
 
     private fun Array<CharArray>.closesLoop(row: Int, col: Int, item: Char, fullLoopLength: Int): Boolean {
-        val (start, startDirection) = when (item) {
-            '-' -> Point(row, col + 1) to Direction.RIGHT
-            '|' -> Point(row + 1, col) to Direction.DOWN
-            'F' -> Point(row, col + 1) to Direction.RIGHT
-            '7' -> Point(row, col - 1) to Direction.LEFT
-            'L' -> Point(row, col + 1) to Direction.RIGHT
-            'J' -> Point(row, col - 1) to Direction.LEFT
-            else -> error("Invalid move")
+        val (start, startDirection) = Shape.fromChar(item).let {
+            val direction = it.openings.first()
+            Point(row + direction.offset.first, col + direction.offset.second) to it.openings.first()
         }
         var current = start
         var direction = startDirection
         var loopLength = 1
 
         while (this[current.row][current.col] != '.') {
-            when (this[current.row][current.col]) {
-                '|' -> {
-                    when (direction) {
-                        Direction.UP -> {
-                            current = Point(current.row - 1, current.col)
-                        }
-                        Direction.DOWN -> {
-                            current = Point(current.row + 1, current.col)
-                        }
-                        else -> error("Invalid move")
-                    }
-                }
-                '-' -> {
-                    when (direction) {
-                        Direction.LEFT -> {
-                            current = Point(current.row, current.col - 1)
-                        }
-                        Direction.RIGHT -> {
-                            current = Point(current.row, current.col + 1)
-                        }
-                        else -> error("invalid move")
-                    }
-                }
-                'F' -> {
-                    when (direction) {
-                        Direction.UP -> {
-                            current = Point(current.row, current.col + 1)
-                            direction = Direction.RIGHT
-                        }
-                        Direction.LEFT -> {
-                            current = Point(current.row + 1, current.col)
-                            direction = Direction.DOWN
-                        }
-                        else -> error("Invalid move")
-                    }
-                }
-                '7' -> {
-                    when(direction) {
-                        Direction.RIGHT -> {
-                            current = Point(current.row + 1, current.col)
-                            direction = Direction.DOWN
-                        }
-                        Direction.UP -> {
-                            current = Point(current.row, current.col - 1)
-                            direction = Direction.LEFT
-                        }
-                        else -> error("Invalid move")
-                    }
-                }
-                'L' -> {
-                    when (direction) {
-                        Direction.DOWN -> {
-                            current = Point(current.row, current.col + 1)
-                            direction = Direction.RIGHT
-                        }
-                        Direction.LEFT -> {
-                            current = Point(current.row - 1, current.col)
-                            direction = Direction.UP
-                        }
-                        else -> error("Invalid move")
-                    }
-                }
-                'J' -> {
-                    when (direction) {
-                        Direction.DOWN -> {
-                            current = Point(current.row, current.col - 1)
-                            direction = Direction.LEFT
-                        }
-                        Direction.RIGHT -> {
-                            current = Point(current.row - 1, current.col)
-                            direction = Direction.UP
-                        }
-                        else -> error("Invalid move")
-                    }
-                }
+
+            val shape = Shape.fromChar(this[current.row][current.col])
+            val findOutput = shape.openings.first { it != direction.opposite }
+            val nextPoint = findOutput.offset.let {(y, x) ->
+                Point(current.row + y, current.col + x)
             }
+            current = nextPoint
+            direction = findOutput
             loopLength++
         }
         if (current == Point(row, col) && loopLength == fullLoopLength) return false
@@ -324,73 +275,21 @@ class Day09 : Day(
     }
 
     private fun Array<CharArray>.canConnect(item: Char, row: Int, col: Int): Boolean {
-        val left = (row to col - 1).takeIf { (y, x) -> x in this[y].indices }?.let { this.get(it) }
-        val right = (row to col + 1).takeIf { (y, x) -> x in this[y].indices }?.let { this.get(it) }
-        val top = (row - 1 to col).takeIf { (y, x) -> y in indices }?.let { this.get(it) }
-        val bottom = (row + 1 to col).takeIf { (y, x) -> y in indices }?.let { this.get(it) }
-
-        return when (item) {
-            '|' -> {
-                if (top == null || top !in setOf('7', '|', 'F', '.')) false
-                else if (bottom == null || bottom !in setOf('L', 'J', '|', '.')) false
-                else {
-                    if (left in setOf('-', 'F', 'L')) false
-                    else if (right in setOf('-', 'J', '7')) false
-                    else true
-                }
+        val shape = Shape.fromChar(item)
+        return Direction.entries.all {
+            val otherPoint = it.offset.let { (y, x) -> row + y to col + x }
+            val isOutside = otherPoint.first !in indices || otherPoint.second !in this[otherPoint.first].indices
+            if (isOutside) {
+                return@all it !in shape.openings
             }
-
-            '-' -> {
-                if (left == null || left !in setOf('F', '-', 'L', '.')) false
-                else if (right == null || right !in setOf('-', '7', 'J', '.')) false
-                else {
-                    if (top in setOf('|', 'F', '7')) false
-                    else if (bottom in setOf('|', 'L', 'J')) false
-                    else true
-                }
+            val otherChar = this[otherPoint.first][otherPoint.second]
+            when {
+                otherChar == '#' -> it !in shape.openings
+                otherChar == '.' -> true
+                it in shape.openings -> it.opposite in Shape.fromChar(otherChar).openings
+                it !in shape.openings -> it.opposite !in Shape.fromChar(otherChar).openings
+                else -> false
             }
-
-            'F' -> {
-                if (right == null || right !in setOf('-', 'J', '7', '.')) false
-                else if (bottom == null || bottom !in setOf('|', 'J', 'L', '.')) false
-                else {
-                    if (left in setOf('F', '-', 'L')) false
-                    else if (top in setOf('|', 'F', '7')) false
-                    else true
-                }
-            }
-
-            '7' -> {
-                if (left == null || left !in setOf('F', '-', 'L', '.')) false
-                else if (bottom == null || bottom !in setOf('|', 'J', 'L', '.')) false
-                else {
-                    if (top in setOf('|', '7', 'F')) false
-                    else if (right in setOf('-', '7', 'J')) false
-                    else true
-                }
-            }
-
-            'L' -> {
-                if (top == null || top !in setOf('7', '|', 'F', '.')) false
-                else if (right == null || right !in setOf('-', '7', 'J', '.')) false
-                else {
-                    if (left in setOf('-', 'F', 'L')) false
-                    else if (bottom in setOf('|', 'J', 'L')) false
-                    else true
-                }
-            }
-
-            'J' -> {
-                if (left == null || left !in setOf('F', '-', 'L', '.')) false
-                else if (top == null || top !in setOf('7', '|', 'F', '.')) false
-                else {
-                    if (right in setOf('-', '7', 'J')) false
-                    else if (bottom in setOf('|', 'J', 'L')) false
-                    else true
-                }
-            }
-
-            else -> false
         }
     }
 
@@ -398,35 +297,11 @@ class Day09 : Day(
         return this[pos.first][pos.second]
     }
 
-    private fun Array<CharArray>.toUI(): String {
-        return joinToString("\n") { row ->
-            row.joinToString("")
-        }
-    }
-
-    private fun Array<CharArray>.surround(midPoint: Point): List<Point> {
-        return listOf(
-            Point(row = midPoint.row, col = midPoint.col + 1),
-            Point(row = midPoint.row, col = midPoint.col - 1),
-            Point(row = midPoint.row + 1, col = midPoint.col),
-            Point(row = midPoint.row - 1, col = midPoint.col),
-        ).filter {
-            it.row in indices && it.col in this[it.row].indices
-        }
-    }
-
-    private fun Array<CharArray>.printCosts(): Long {
+    private fun Array<CharArray>.calculateCosts(): Long {
         return flatMapIndexed { row, chars ->
             chars.mapIndexed { col, ch ->
-                when (ch) {
-                    '|' -> 2L
-                    '-' -> 3L
-                    'F' -> 5L
-                    '7' -> 7L
-                    'L' -> 11L
-                    'J' -> 13L
-                    else -> 0L
-                } * factor(row, col)
+                if (ch == '.' || ch == '#') return@mapIndexed 0
+                Shape.fromChar(ch).cost * factor(row, col)
             }
         }.sum()
     }
@@ -441,31 +316,28 @@ class Day09 : Day(
     }
 
     private data class Point(val row: Int, val col: Int)
+    private enum class Shape(
+        private val symbol: Char,
+        val openings: Set<Direction>,
+        val cost: Int,
+    ) {
+        VERTICAL('|', setOf(Direction.UP, Direction.DOWN), 2),
+        HORIZONTAL('-', setOf(Direction.LEFT, Direction.RIGHT), 3),
+        DOWN_RIGHT('F', setOf(Direction.DOWN, Direction.RIGHT), 5),
+        DOWN_LEFT('7', setOf(Direction.DOWN, Direction.LEFT), 7),
+        UP_RIGHT('L', setOf(Direction.UP, Direction.RIGHT), 11),
+        UP_LEFT('J', setOf(Direction.UP, Direction.LEFT), 13);
+
+        companion object {
+            private val lookupTable = mapOf(
+                '|' to VERTICAL,
+                '-' to HORIZONTAL,
+                'F' to DOWN_RIGHT,
+                '7' to DOWN_LEFT,
+                'L' to UP_RIGHT,
+                'J' to UP_LEFT
+            )
+            fun fromChar(ch: Char) = lookupTable[ch]!!
+        }
+    }
 }
-
-
-private val test = """
-    F..-.....7
-    |||F..|L..
-    ..|....-..
-    ...LJF-..J
-    L..7#L..-7
-    F....-..7|
-    ..7#L..|..
-    |.........
-    ..||..-.-.
-    L.....-.-J
-""".trimIndent()
-
-private val compare = """
-    F7F-.....7
-    |||F..|L..
-    ..||FJL-..
-    ...LJF-..J
-    L..7#L..-7
-    F..JF-.F7|
-    |F7#L..|||
-    |||F...JLJ
-    ||||..---7
-    LJLJL----J
-""".trimIndent()
