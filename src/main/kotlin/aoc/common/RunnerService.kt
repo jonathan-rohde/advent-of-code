@@ -35,7 +35,7 @@ class RunnerService(
     }
 
     private fun executeDay(day: Day): DayRun {
-        val result = runCatching { day.execute() }
+        val result = runCatching { day.execute(listener = SilentResultListener) }
             .onSuccess { result ->
                 printPart(day.day, 1, result.part1, result.testPart1, result.answerPart1)
                 printPart(day.day, 2, result.part2, result.testPart2, result.answerPart2)

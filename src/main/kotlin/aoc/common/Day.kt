@@ -31,24 +31,32 @@ abstract class Day(
     val part2: Part? = null,
 ) {
 
-    fun execute(runs: Int = ExecutionSettings.runs): Result {
+    fun execute(runs: Int = ExecutionSettings.runs, listener: ResultListener = ConsoleResultListener): Result {
         require(runs > 0) { "runs must be positive, was $runs" }
 
-        val tests = executeTests()
+        listener.started()
+        val testPart1 = runTestOf(part1, ::part1).also { listener.testFinished(1, part1, it) }
+        val testPart2 = runTestOf(part2, ::part2).also { listener.testFinished(2, part2, it) }
 
         val input = inputDataProvider.getInputData(year, day)
-        val part1Result = if (part1.isSolvedExternally) null else runPart(input, part1?.limit ?: 0, part1?.params, runs, ::part1).also { it.warn(1, part1) }
-        val part2Result = if (part2.isSolvedExternally) null else runPart(input, part2?.limit ?: 0, part2?.params, runs, ::part2).also { it.warn(2, part2) }
+        val answers by lazy { if (ExecutionSettings.verify) answerProvider.getAnswers(year, day) else null }
 
-        val answers = if (ExecutionSettings.verify) answerProvider.getAnswers(year, day) else null
+        val part1Result = if (part1.isSolvedExternally) null else runPart(input, part1?.limit ?: 0, part1?.params, runs, ::part1).also { it.warn(1, part1) }
+        val answerPart1 = part1Result?.let { result -> answers?.let { checkAnswer(result, it.part1) } }
+        listener.partFinished(1, part1Result, answerPart1)
+
+        val part2Result = if (part2.isSolvedExternally) null else runPart(input, part2?.limit ?: 0, part2?.params, runs, ::part2).also { it.warn(2, part2) }
+        val answerPart2 = part2Result?.let { result -> answers?.let { checkPart2Answer(result, it) } }
+        listener.partFinished(2, part2Result, answerPart2)
 
         return Result(
-            testPart1 = tests.testPart1,
-            testPart2 = tests.testPart2,
+            testPart1 = testPart1,
+            testPart2 = testPart2,
             part1 = part1Result,
             part2 = part2Result,
-            answerPart1 = answers?.let { expected -> part1Result?.let { checkAnswer(it, expected.part1) } },
-            answerPart2 = answers?.let { expected -> part2Result?.let { checkPart2Answer(it, expected) } }
+            answerPart1 = answerPart1,
+            answerPart2 = answerPart2,
+            printedLive = listener.printsLive
         )
     }
 
@@ -69,9 +77,12 @@ abstract class Day(
     }
 
     fun executeTests(): TestResults = TestResults(
-        testPart1 = part1?.takeUnless { it.solvedExternally }?.let { runTest(it, ::part1) },
-        testPart2 = part2?.takeUnless { it.solvedExternally }?.let { runTest(it, ::part2) },
+        testPart1 = runTestOf(part1, ::part1),
+        testPart2 = runTestOf(part2, ::part2),
     )
+
+    private fun runTestOf(part: Part?, partFunction: (List<String>, Int, Any?) -> Any): TestResult? =
+        part?.takeUnless { it.solvedExternally }?.let { runTest(it, partFunction) }
 
     private fun runTest(part: Part, partFunction: (List<String>, Int, Any?) -> Any): TestResult? {
         val expected = part.test ?: return null
@@ -162,18 +173,52 @@ data class Result(
     val part1: PartResult?,
     val part2: PartResult?,
     val answerPart1: AnswerCheck? = null,
-    val answerPart2: AnswerCheck? = null
+    val answerPart2: AnswerCheck? = null,
+    val printedLive: Boolean = false
 )
 
-fun Result.printResults() {
-    println("""
-        -------- Results --------
-        Test Part 1: ${if (part1 == null) SOLVED_EXTERNALLY else testPart1.format()}
-        Test Part 2: ${if (part2 == null) SOLVED_EXTERNALLY else testPart2.format()}
+interface ResultListener {
+    val printsLive: Boolean get() = false
+    fun started() {}
+    fun testFinished(part: Int, config: Part?, result: TestResult?) {}
+    fun partFinished(part: Int, result: PartResult?, answer: AnswerCheck?) {}
+}
 
-        Part 1: ${part1.format(answerPart1)}
-        Part 2: ${part2.format(answerPart2)}
-    """.trimIndent())
+object SilentResultListener : ResultListener
+
+object ConsoleResultListener : ResultListener {
+    override val printsLive: Boolean = true
+
+    override fun started() {
+        println(RESULTS_HEADER)
+    }
+
+    override fun testFinished(part: Int, config: Part?, result: TestResult?) {
+        println(testLine(part, config.isSolvedExternally, result))
+    }
+
+    override fun partFinished(part: Int, result: PartResult?, answer: AnswerCheck?) {
+        if (part == 1) println()
+        println(partLine(part, result, answer))
+    }
+}
+
+private const val RESULTS_HEADER = "-------- Results --------"
+
+private fun testLine(part: Int, solvedExternally: Boolean, result: TestResult?): String =
+    "Test Part $part: ${if (solvedExternally) SOLVED_EXTERNALLY else result.format()}"
+
+private fun partLine(part: Int, result: PartResult?, answer: AnswerCheck?): String =
+    "Part $part: ${result.format(answer)}"
+
+fun Result.printResults() {
+    if (printedLive) return
+    println(RESULTS_HEADER)
+    println(testLine(1, part1 == null, testPart1))
+    println(testLine(2, part2 == null, testPart2))
+    println()
+    println(partLine(1, part1, answerPart1))
+    println(partLine(2, part2, answerPart2))
 }
 
 private fun PartResult?.format(answer: AnswerCheck?): String =
