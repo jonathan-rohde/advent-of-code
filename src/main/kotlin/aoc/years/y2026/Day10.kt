@@ -115,7 +115,7 @@ class Day10 : Day(
 
     private fun List<String>.findShelter(start: List<Point>): Long {
         val minDistances = computeSmallestPaths()
-        if (start.size == 1) return minDistances.getValue(start.first()).toLong()
+        start.singleOrNull()?.let { return minDistances.getValue(it).toLong() }
         val visited = mutableSetOf<List<Point>>()
         val queue = PriorityQueue(compareBy<QueueData> { it.length + it.heuristic }.thenByDescending { it.length })
         queue.add(QueueData(start, 0, start.maxOf { pos -> minDistances.getValue(pos) }))
