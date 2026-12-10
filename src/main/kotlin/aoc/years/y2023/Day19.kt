@@ -29,21 +29,22 @@ private val testInput = """
 class Day19 : Day(
     year = 2023,
     day = 19,
-    part1 = Part(test = 19114, testInput = testInput),
-    part2 = Part(test = null, testInput = testInput),
+    part1 = Part(test = 19114L, testInput = testInput),
+    part2 = Part(test = 167409079868000L, testInput = testInput),
 ) {
     override fun part1(input: List<String>): Any {
         val (map, list) = input.parse()
 
         return list.map {
-            it to map.handle(it)
-        }.filter { it.second }
-            .sumOf { it.first.score() }
+            it to (map.handle("in", it) == 1L)
+        }.filter { it.second }.sumOf { it.first.score() }
 
     }
 
     override fun part2(input: List<String>): Any {
-        return -1L
+        val (map, _) = input.parse()
+
+        return map.handle("in", MetalPart(1..4000, 1..4000, 1..4000, 1..4000))
     }
 }
 
@@ -52,59 +53,103 @@ fun main() {
 }
 
 
-private fun Map<String, List<Rule>>.handle(part: MetalPart): Boolean {
-    var next = this["in"]!!.process(part)
-    while (next != "A" && next != "R") {
-        next = this[next]!!.process(part)
+private fun Map<String, List<Rule>>.handle(start: String, part: MetalPart): Long {
+    val follows = this.getValue(start).process(part)
+    var result = 0L
+    follows.forEach { (subPart, target) ->
+        if (target != "A" && target != "R") {
+            result += handle(target, subPart)
+        }
+        if (target == "A") {
+            result += subPart.countCombinations()
+        }
     }
-
-    return next == "A"
+    return result
 }
 
 private val compareRegex = "([xmas])([><])([0-9]+):([a-zA-Z]+)".toRegex()
 private val nextRegex = "[a-zA-Z]+".toRegex()
 
-private interface Rule {
-    fun move(part: MetalPart): Pair<Boolean, String>
-}
+private sealed interface Rule {
+    fun move(part: MetalPart): MoveResult
 
-private class DirectRule(val target: String) : Rule {
-    override fun move(part: MetalPart): Pair<Boolean, String> {
-        return true to target
-    }
-}
-
-private class ComparisonRule(val accessor: (MetalPart) -> IntRange, val range: IntRange, val target: String, val source: String): Rule {
-    override fun move(part: MetalPart): Pair<Boolean, String> {
-        val partRange = accessor(part)
-        if (partRange.first in range && partRange.last in range) {
-            return true to target
+    class DirectRule(val target: String) : Rule {
+        override fun move(part: MetalPart): MoveResult {
+            return MoveResult(matched = part to target, notMatched = null)
         }
-        return false to "R"
     }
 
+    class ComparisonRule(val accessor: (MetalPart) -> IntRange, val range: IntRange, val target: String, val source: String) : Rule {
+
+
+        override fun move(part: MetalPart): MoveResult {
+            val partRange = accessor(part)
+
+            val (overlap, disjunct) = partRange.splitBy(range)
+            val part1 = part.replace(source, overlap)
+            val part2 = part.replace(source, disjunct)
+
+            return MoveResult(
+                matched = part1 to target, notMatched = part2
+            )
+        }
+
+    }
 }
 
-private fun List<Rule>.process(part: MetalPart): String {
+private data class MoveResult(
+    val matched: Pair<MetalPart, String>, val notMatched: MetalPart?
+)
+
+private fun IntRange.splitBy(range: IntRange) = IntRangeSplit(
+    overlap = overlap(range), disjunct = overlap(range.opposite())
+)
+
+private fun IntRange.opposite() = if (first == 1) last + 1..4000 else 1..<first
+private fun IntRange.overlap(range: IntRange) = max(first, range.first)..min(last, range.last)
+
+private data class IntRangeSplit(
+    val overlap: IntRange, val disjunct: IntRange
+)
+
+private fun List<Rule>.process(part: MetalPart): List<Pair<MetalPart, String>> {
+    val result = mutableListOf<Pair<MetalPart, String>>()
+    var leftOver = part
     forEach { rule ->
-        val (success, target) = rule.move(part)
-        if (success) {
-            return target
+        val (matched, notMatched) = rule.move(leftOver)
+        if (matched.first.countCombinations() != 0L) {
+            result.add(matched)
+        }
+        if (notMatched != null) {
+            leftOver = notMatched
         }
     }
-    return "R"
+    return result
 }
 
 private data class MetalPart(val x: IntRange, val m: IntRange, val a: IntRange, val s: IntRange) {
-    fun score(): Int {
-        return x.start + m.start + a.start + s.start
+    fun score(): Long {
+        return x.first.toLong() + m.first + a.first + s.first
+    }
+
+    fun countCombinations(): Long {
+        return x.count().toLong() * m.count() * a.count() * s.count()
+    }
+
+    fun replace(attribute: String, range: IntRange): MetalPart {
+        return when (attribute) {
+            "x" -> copy(x = range)
+            "m" -> copy(m = range)
+            "a" -> copy(a = range)
+            "s" -> copy(s = range)
+            else -> error("Invalid attribute")
+        }
     }
 }
 
 private fun List<String>.parse(): Pair<Map<String, List<Rule>>, List<MetalPart>> {
-    val rules = takeWhile { !it.isBlank() }
-    val inputs = takeLastWhile { !it.isBlank() }
-        .map { line ->
+    val rules = takeWhile { it.isNotBlank() }
+    val inputs = takeLastWhile { it.isNotBlank() }.map { line ->
             val parts = line.drop(1).dropLast(1).split(",")
             val x = parts.first { it[0] == 'x' }.removePrefix("x=").toInt()
             val m = parts.first { it[0] == 'm' }.removePrefix("m=").toInt()
@@ -115,9 +160,7 @@ private fun List<String>.parse(): Pair<Map<String, List<Rule>>, List<MetalPart>>
 
     val map = rules.associate { line ->
         val key = line.takeWhile { it != '{' }
-        val value = line.dropLast(1).takeLastWhile { it != '{' }
-            .split(",")
-            .map { rule -> rule.parseRule() }
+        val value = line.dropLast(1).takeLastWhile { it != '{' }.split(",").map { rule -> rule.parseRule() }
         key to value
     }
 
@@ -128,7 +171,7 @@ private fun Int.toRange(): IntRange = this..this
 
 private fun String.parseRule(): Rule {
     if (matches(nextRegex)) {
-        return DirectRule(this)
+        return Rule.DirectRule(this)
     }
     val matcher = compareRegex.findAll(this).first()
     val variable = matcher.groupValues[1]
@@ -145,11 +188,11 @@ private fun String.parseRule(): Rule {
 
     val comparator = when (comp) {
         "<" -> (1 until value)
-        ">" -> (value + 1 .. 4000)
+        ">" -> (value + 1..4000)
         else -> IntRange.EMPTY
     }
 
-    return ComparisonRule(
+    return Rule.ComparisonRule(
         content, comparator, target, variable
     )
 }
