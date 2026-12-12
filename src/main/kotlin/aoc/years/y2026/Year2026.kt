@@ -19,7 +19,7 @@ class Year2026 : Year {
                 Day09(),
                 Day10(),
                 Day11(),
-//                Day12()
+                Day12()
                 ),
             year = 2026,
             opaqueResults = opaqueResults
