@@ -23,21 +23,21 @@ Times are medians on the machine named under each table, refreshed manually with
 
 | Day | Part 1 | Part 2 | Time part 1 | Time part 2 |
 |----:|:------:|:------:|------------:|------------:|
-| 1 | ⭐ | ⭐ | 939us | 753us |
-| 2 | ⭐ | ⭐ | 201us | 546us |
-| 3 | ⭐ | ⭐ | 1.2ms | 55.9ms |
-| 4 | ⭐ | ⭐ | 906us | 868us |
-| 5 | ⭐ | ⭐ | 77us | 3.7ms |
-| 6 | ⭐ | ⭐ | 10.2ms | 5.0ms |
-| 7 | ⭐ | ⭐ | 4.8ms | 861.8ms |
-| 8 | ⭐ | ⭐ | 10us | 123.4ms |
-| 9 | ⭐ | ⭐ | 35.5ms | 2.80s |
-| 10 | ⭐ | ⭐ | 2.7ms | 303.9ms |
-| 11 | ⭐ | ⭐ | 551us | 48.2ms |
-| 12 | ⚪ | ⚪ | – | – |
-| **Total** | **22/24 ⭐** | | **4.26s** | |
+| 1 | ⭐ | ⭐ | 1.2ms | 984us |
+| 2 | ⭐ | ⭐ | 227us | 864us |
+| 3 | ⭐ | ⭐ | 2.0ms | 34.5ms |
+| 4 | ⭐ | ⭐ | 1.5ms | 2.0ms |
+| 5 | ⭐ | ⭐ | 124us | 5.1ms |
+| 6 | ⭐ | ⭐ | 15.4ms | 8.5ms |
+| 7 | ⭐ | ⭐ | 11.4ms | 857.7ms |
+| 8 | ⭐ | ⭐ | 26us | 98.6ms |
+| 9 | ⭐ | ⭐ | 38.7ms | 3.20s |
+| 10 | ⭐ | ⭐ | 4.0ms | 317.0ms |
+| 11 | ⭐ | ⭐ | 764us | 67.0ms |
+| 12 | ⭐ | ⭐ | 65.9ms | 1us |
+| **Total** | **24/24 ⭐** | | **4.73s** | |
 
-_Median of 5 runs · Apple M3 Max · Java 25.0.4.1 · updated 2026-12-11_
+_Median of 5 runs · AMD Ryzen 7 5800X 8-Core Processor · Java 25.0.5.1 · updated 2026-12-12_
 <!-- aoc:2026:end -->
 
 <!-- aoc:2025:start -->
